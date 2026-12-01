@@ -1,0 +1,7 @@
+2026-12-01 09:00:01 INFO Server started on port 8000
+2026-12-01 09:00:05 INFO Connected to database
+2026-12-01 09:01:12 WARNING Slow query took 2.3s
+2026-12-01 09:02:30 ERROR Failed to load config file
+2026-12-01 09:02:31 INFO Retrying with default config
+2026-12-01 09:05:44 ERROR Database connection lost
+2026-12-01 09:05:50 INFO Reconnected to database
