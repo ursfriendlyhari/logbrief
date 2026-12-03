@@ -1,20 +1,25 @@
+from collections import namedtuple
 from pathlib import Path
 
+LogRecord = namedtuple("LogRecord", ["date", "time", "level", "message"])
 
 def parse_line(line):
-    """Split a log line into date, time, level and message.
+    """Parse a log line into a LogRecord.
 
     Return None if the line doesn't have all four parts.
     """
     parts = line.split(maxsplit=3)
     if len(parts) != 4:
         return None
-    date, time, level, message = parts
-    return date, time, level, message
+    return LogRecord(*parts)
 
+def parse_file(path):
+    """Return a list of LogRecord objects for every valid line in a file."""
+    lines = Path(path).read_text().splitlines()
+    parsed = [parse_line(line) for line in lines]
+    return [record for record in parsed if record is not None]
 
-lines = Path("app.log").read_text().splitlines()
-parsed = [parse_line(line) for line in lines]
-print(parsed)
-records = [record for record in parsed if record is not None]
-print(len(records))
+if __name__ == "__main__":
+    records = parse_file("app.log")
+    print(records[0])
+    print(records[0].level)
