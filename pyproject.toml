@@ -8,6 +8,8 @@ version = "0.1.0"
 description = "A fast CLI for summarizing log files."
 readme = "README.md"
 requires-python = ">=3.10"
+[project.scripts]
+logbrief = "logbrief.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

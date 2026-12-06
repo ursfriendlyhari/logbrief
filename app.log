@@ -5,4 +5,7 @@
 2026-12-01 09:02:31 INFO Retrying with default config
 2026-12-01 09:05:44 ERROR Database connection lost
 2026-12-01 09:05:50 INFO Reconnected to database
+2026-12-01 09:06:00 ERROR Database connection lost
+2026-12-01 09:06:30 ERROR Database connection lost
+
                                                     
