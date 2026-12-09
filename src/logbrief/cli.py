@@ -1,8 +1,8 @@
 import argparse
 import sys
-from collections import Counter
 
-from logbrief.parser import count_levels, parse_file
+from logbrief.analyzer import LogAnalyzer
+from logbrief.parser import LogParser
 
 LEVELS = ["INFO", "WARNING", "ERROR"]
 
@@ -31,22 +31,22 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
 
     try:
-        records = parse_file(args.path)
+        records = LogParser().parse_file(args.path)
     except FileNotFoundError:
         print(f"Error: log file not found: {args.path}", file=sys.stderr)
         return 1
 
+    analyzer = LogAnalyzer(records)
+
     if args.command == "summary":
-        for level, count in count_levels(records).most_common():
+        for level, count in analyzer.level_counts().most_common():
             print(f"{level}: {count}")
     elif args.command == "top":
-        messages = Counter(record.message for record in records)
-        for message, count in messages.most_common(args.limit):
+        for message, count in analyzer.top_messages(args.limit):
             print(f"{count}  {message}")
     elif args.command == "filter":
-        for record in records:
-            if record.level == args.level:
-                print(f"{record.date} {record.time} {record.message}")
+        for record in analyzer.by_level(args.level):
+            print(f"{record.date} {record.time} {record.message}")
     return 0
 
 

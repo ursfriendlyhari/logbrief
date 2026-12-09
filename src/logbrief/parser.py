@@ -34,6 +34,24 @@ def count_levels(records):
     return Counter(record.level for record in records)
 
 
+class LogParser:
+    """Parse log files and remember how many lines were skipped."""
+
+    def __init__(self):
+        self.skipped = 0
+
+    def parse_file(self, path):
+        records = []
+        with open(path, encoding="utf-8") as file:
+            for line in file:
+                record = parse_line(line.strip())
+                if record is None:
+                    self.skipped += 1
+                else:
+                    records.append(record)
+        return records
+
+
 if __name__ == "__main__":
     try:
         records = parse_file("app.log")
