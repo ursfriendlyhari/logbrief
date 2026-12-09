@@ -1,4 +1,5 @@
 import argparse
+import logging
 import sys
 
 from logbrief.analyzer import LogAnalyzer
@@ -6,10 +7,15 @@ from logbrief.parser import LogParser
 
 LEVELS = ["INFO", "WARNING", "ERROR"]
 
+logger = logging.getLogger(__name__)
+
 
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="logbrief", description="Summarize log files."
+    )
+    parser.add_argument(
+        "-v", "--verbose", action="store_true", help="Show debug messages"
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -30,11 +36,21 @@ def build_parser():
 def main(argv=None):
     args = build_parser().parse_args(argv)
 
+    logging.basicConfig(
+        level=logging.DEBUG if args.verbose else logging.WARNING,
+        format="%(levelname)s: %(message)s",
+    )
+
+    log_parser = LogParser()
     try:
-        records = LogParser().parse_file(args.path)
+        records = log_parser.parse_file(args.path)
     except FileNotFoundError:
         print(f"Error: log file not found: {args.path}", file=sys.stderr)
         return 1
+
+    logger.debug("Parsed %d records from %s", len(records), args.path)
+    if log_parser.skipped:
+        logger.warning("Skipped %d malformed lines", log_parser.skipped)
 
     analyzer = LogAnalyzer(records)
 
