@@ -1,61 +1,61 @@
-from collections import Counter, namedtuple
-import sys
-
-LogRecord = namedtuple("LogRecord", ["date", "time", "level", "message"])
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
 
 
-def parse_line(line):
-    """Parse a log line into a LogRecord.
-
-    Return None if the line doesn't have all four parts.
-    """
-    parts = line.split(maxsplit=3)
-    if len(parts) != 4:
-        return None
-    return LogRecord(*parts)
+@dataclass(frozen=True)
+class LogRecord:
+    date: str
+    time: str
+    level: str
+    message: str
 
 
-def parse_file(path):
-    """Return a list of LogRecord objects for every valid line in a file.
+class BaseParser(ABC):
+    """Turns one line of text into a LogRecord."""
 
-    Reads one line at a time, so the whole file never has to fit in memory.
-    """
-    records = []
-    with open(path, encoding="utf-8") as file:
-        for line in file:
-            record = parse_line(line.strip())
-            if record is not None:
-                records.append(record)
-    return records
+    @abstractmethod
+    def parse_line(self, line):
+        """Return a LogRecord, or None if the line is malformed."""
 
 
-def count_levels(records):
-    """Return a Counter of how many records each log level has."""
-    return Counter(record.level for record in records)
+class SpaceParser(BaseParser):
+    """Format: 2026-12-01 09:02:30 ERROR Failed to load config"""
+
+    def parse_line(self, line):
+        parts = line.split(maxsplit=3)
+        if len(parts) != 4:
+            return None
+        return LogRecord(*parts)
+
+
+class CommaParser(BaseParser):
+    """Format: 2026-12-01T09:02:30,ERROR,Failed to load config"""
+
+    def parse_line(self, line):
+        parts = line.split(",", maxsplit=2)
+        if len(parts) != 3 or "T" not in parts[0]:
+            return None
+        date, time = parts[0].split("T", maxsplit=1)
+        return LogRecord(date, time, parts[1], parts[2])
+
+
+PARSERS = {"space": SpaceParser, "comma": CommaParser}
 
 
 class LogParser:
-    """Parse log files and remember how many lines were skipped."""
+    """Read a log file and remember how many lines were skipped."""
 
-    def __init__(self):
+    def __init__(self, line_parser=None):
+        self.line_parser = line_parser or SpaceParser()
         self.skipped = 0
 
     def parse_file(self, path):
         records = []
         with open(path, encoding="utf-8") as file:
             for line in file:
-                record = parse_line(line.strip())
+                record = self.line_parser.parse_line(line.strip())
                 if record is None:
                     self.skipped += 1
                 else:
                     records.append(record)
         return records
-
-
-if __name__ == "__main__":
-    try:
-        records = parse_file("app.log")
-    except FileNotFoundError:
-        print("Error: log file not found: app.log", file=sys.stderr)
-        sys.exit(1)
-    print(count_levels(records))
