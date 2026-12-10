@@ -1,0 +1,4 @@
+2026-12-01T09:00:01,INFO,Server started on port 8000
+2026-12-01T09:02:30,ERROR,Failed to load config file
+2026-12-01T09:05:44,ERROR,Database connection lost
+garbage line

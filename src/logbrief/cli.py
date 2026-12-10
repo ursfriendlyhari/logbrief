@@ -2,8 +2,8 @@ import argparse
 import logging
 import sys
 
+from logbrief.parser import PARSERS, LogParser
 from logbrief.analyzer import LogAnalyzer
-from logbrief.parser import LogParser
 
 LEVELS = ["INFO", "WARNING", "ERROR"]
 
@@ -16,6 +16,12 @@ def build_parser():
     )
     parser.add_argument(
         "-v", "--verbose", action="store_true", help="Show debug messages"
+    )
+    parser.add_argument(
+        "--format",
+        choices=sorted(PARSERS),
+        default="space",
+        help="Log line format (default: space)",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -41,7 +47,7 @@ def main(argv=None):
         format="%(levelname)s: %(message)s",
     )
 
-    log_parser = LogParser()
+    log_parser = LogParser(PARSERS[args.format]())
     try:
         records = log_parser.parse_file(args.path)
     except FileNotFoundError:
