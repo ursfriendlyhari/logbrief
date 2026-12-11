@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
+VALID_LEVELS = {"INFO", "WARNING", "ERROR"}
+
 
 @dataclass(frozen=True)
 class LogRecord:
@@ -27,13 +29,16 @@ class SpaceParser(BaseParser):
             return None
         return LogRecord(*parts)
 
+        if parts[2] not in VALID_LEVELS:
+            return None
+
 
 class CommaParser(BaseParser):
     """Format: 2026-12-01T09:02:30,ERROR,Failed to load config"""
 
     def parse_line(self, line):
         parts = line.split(",", maxsplit=2)
-        if len(parts) != 3 or "T" not in parts[0]:
+        if len(parts) != 3 or "T" not in parts[0] or parts[1] not in VALID_LEVELS:
             return None
         date, time = parts[0].split("T", maxsplit=1)
         return LogRecord(date, time, parts[1], parts[2])
