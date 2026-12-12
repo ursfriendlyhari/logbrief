@@ -10,7 +10,7 @@ LEVELS = ["INFO", "WARNING", "ERROR"]
 logger = logging.getLogger(__name__)
 
 
-def build_parser():
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="logbrief", description="Summarize log files."
     )
@@ -39,7 +39,7 @@ def build_parser():
     return parser
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
 
     logging.basicConfig(
