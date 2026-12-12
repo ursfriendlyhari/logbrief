@@ -2,8 +2,8 @@ import argparse
 import logging
 import sys
 
-from logbrief.parser import PARSERS, LogParser
 from logbrief.analyzer import LogAnalyzer
+from logbrief.parser import PARSERS, LogParser
 
 LEVELS = ["INFO", "WARNING", "ERROR"]
 
